@@ -22,8 +22,12 @@ public class MainActivity extends AppCompatActivity {
     Chronometer chronometer;
     RadioGroup rg;
     CalendarView calendar;
-    TimePicker timePicker;
+    TimePicker timePick;
     TextView textResult;
+
+    int selectedYear, selectedMonth, selectedDay;
+    int selectedHour, selectedMin;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -37,13 +41,16 @@ public class MainActivity extends AppCompatActivity {
         chronometer = findViewById(R.id.chronometer);
         rg = findViewById(R.id.rg);
         calendar = findViewById(R.id.calendar);
-        timePicker = findViewById(R.id.time_picker);
+        timePick = findViewById(R.id.time_picker);
         textResult = findViewById(R.id.text_result);
 
         calendar.setVisibility(View.INVISIBLE);
 
         Button btnStart = findViewById(R.id.btn_start);
         Button btnDone = findViewById(R.id.btn_done);
+
+        selectedHour = timePick.getHour();
+        selectedMin = timePick.getMinute();
 
         btnStart.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -58,6 +65,11 @@ public class MainActivity extends AppCompatActivity {
             public void onClick(View v) {
                 chronometer.stop();
                 chronometer.setTextColor(Color.BLUE);
+                selectedHour = timePick.getHour();
+                selectedMin = timePick.getMinute();
+                textResult.setText(selectedYear + "년 " + selectedMonth +
+                        "월 " + selectedDay + "일 " + selectedHour + "시 "
+                        + selectedMin + "분 으로 예약 완료");
 
             }
         });
@@ -66,11 +78,20 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void onCheckedChanged(@NonNull RadioGroup group, int checkedId) {
                 calendar.setVisibility(View.INVISIBLE);
-                timePicker.setVisibility(View.INVISIBLE);
+                timePick.setVisibility(View.INVISIBLE);
                 if(checkedId == R.id.radio_date)
                     calendar.setVisibility(View.VISIBLE);
                 else
-                    timePicker.setVisibility(View.VISIBLE);
+                    timePick.setVisibility(View.VISIBLE);
+            }
+        });
+
+        calendar.setOnDateChangeListener(new CalendarView.OnDateChangeListener() {
+            @Override
+            public void onSelectedDayChange(@NonNull CalendarView view, int year, int month, int dayOfMonth) {
+                selectedYear = year;
+                selectedMonth = month + 1;
+                selectedDay = dayOfMonth;
             }
         });
     }
